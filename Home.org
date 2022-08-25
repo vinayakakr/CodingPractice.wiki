@@ -1,0 +1,60 @@
+# RDD V/s Data frame v/s Dataset
+## Data Representation
+RDD – RDD is a distributed collection of data elements spread across many machines in the cluster. RDDs are a set of Java or [Scala](https://data-flair.training/blogs/why-you-should-learn-scala-introductory-tutorial/) objects representing data.
+Data Frame – A Data frame is a distributed collection of data organized into named columns. It is conceptually equal to a table in a relational database.
+DataSet – It is an extension of Data Frame API that provides the functionality of – type-safe, object-oriented programming interface of the RDD API and performance benefits of the Catalyst query optimizer and off heap storage mechanism of a Data Frame API.
+Data Formats
+RDD – It can easily and efficiently process data which is structured as well as unstructured. But like Data frame and Data Sets, RDD does not infer the schema of the ingested data and requires the user to specify it.
+Data Frame – It works only on structured and semi-structured data. It organizes the data in the named column. Data Frames allow the Spark to manage schema.
+Data Set – It also efficiently processes structured and unstructured data. It represents data in the form of JVM objects of row or a collection of row object. Which is represented in tabular forms through encoders
+
+Difference B/n Spark and Map-Reduce:
+
+1. Spark does Map-reduce but in a better way. by performing in-memory operations.
+2. There is no local storage of data in spark. Everything is in-memory  - Where as Map-reduce stores all the intermediatory data in local file system.
+3. Map-reduce only runs on HDFS  and it writes the o/p to HDFS. spark can run anywhere and can write the o/p everywhere.
+4. Spark is a lazy evaluation method. 
+5. Spark is a Hadoop enhancement to MapReduce. The primary difference between Spark and MapReduce is that Spark processes and retains data in memory for subsequent steps, whereas MapReduce processes data on disk. As a result, for smaller workloads, Spark’s data processing speeds are up to 100x faster than MapReduce.
+6. Performance: Spark is faster because it uses random access memory (RAM) instead of reading and writing intermediate data to disks. Hadoop stores data on multiple sources and processes it in batches via MapReduce.
+7. Cost: Hadoop runs at a lower cost since it relies on any disk storage type for data processing. Spark runs at a higher cost because it relies on in-memory computations for real-time data processing, which requires it to use high quantities of RAM to spin up nodes.
+
+
+Shuffling in Spark
+In RDD, the below are a few operations and examples of shuffle:
+
+– subtractByKey
+– groupBy
+– foldByKey
+– reduceByKey
+– aggregateByKey
+– transformations of a join of any type
+– distinct
+– cogroup
+
+Repartition  v/s Coalesce
+
+Basically Repartition allows you to increase or decrease the number of partitions. Repartition re-distributes the data from all the partitions and this leads to full shuffle which is very expensive operation.
+
+Coalesce is the optimized version of Repartition where you can only reduce the number of partitions. As we are only able to reduce the number of partitions what it does is merge some of the partitions to be a single partition. By merging partitions, the movement of the data across the partition is lower compared to Repartition. So in Coalesce is minimum data movement but saying that coalesce does not do data movement is completely wrong statement.
+
+Other thing is in repartition by providing the number of partitions, it tries to redistribute the data uniformly on all the partitions while in case of Coalesce we could still have skew data in some cases.
+
+Also another difference is taking into consideration a situation where there is a skew join and you have to coalesce on top of it. A repartition will solve the skew join in most cases, then you can do the coalesce.
+
+Another situation is, suppose you have saved a medium/large volume of data in a data frame and you have to produce to Kafka in batches. A repartition helps to collectasList before producing to Kafka in certain cases. But, when the volume is really high, the repartition will likely cause serious performance impact. In that case, producing to Kafka directly from data frame would help.
+
+side notes: Coalesce does not avoid data movement as in full data movement between workers. It does reduce the number of shuffles happening though. I think that's what the book means.
+
+
+* Spark 3.0 New Features.
+https://www.databricks.com/session_na20/deep-dive-into-the-new-features-of-apache-spark-3-0#:~:text=Spark%203.0%20Highlights,than%2060%25%20of%20Spark%203.0.
+
+*Spark on Kubernetes*
+
+https://www.dataiku.com/learn/webinars/how-to-process-tons-of-data-for-cheap-with-spark-kubernetes/
+
+Core Concepts
+Apache Spark on Kubernetes architecture
+Apache Spark on Kubernetes architecture
+
+You can submit Spark apps using spark-submit or using the spark-operator — the latter is our preference, but we’ll talk about it in a future tutorial post. This request contains your full application configuration including the code and dependencies to run (packaged as a [docker image](https://www.datamechanics.co/blog-post/spark-and-docker-your-spark-development-cycle-just-got-ten-times-faster) or specified via URIs), the infrastructure parameters, (e.g. the memory, CPU, and storage volume specs to allocate to each Spark executor), and the Spark configuration.
